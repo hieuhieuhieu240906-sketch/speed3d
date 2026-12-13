@@ -1,0 +1,17 @@
+using UnityEngine;
+
+public class FinishLine : MonoBehaviour
+{
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.EndGame(true);
+            }
+
+            Debug.Log("Chuc mung! Ban da ve dich!");
+        }
+    }
+}
