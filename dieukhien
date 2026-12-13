@@ -1,0 +1,86 @@
+using UnityEngine;
+
+public class CarController : MonoBehaviour
+{
+    [Header("Thong so xe")]
+    public float acceleration = 25f;
+    public float maxSpeed = 35f;
+    public float turnSpeed = 100f;
+    public float brakeForce = 15f;
+
+    private Rigidbody rb;
+    private float moveInput;
+    private float turnInput;
+
+    public float CurrentSpeed
+    {
+        get { return rb != null ? rb.linearVelocity.magnitude : 0f; }
+    }
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+
+        if (rb == null)
+        {
+            Debug.LogError("Xe chua co Rigidbody!");
+            enabled = false;
+            return;
+        }
+
+        rb.constraints = RigidbodyConstraints.FreezeRotationX
+                       | RigidbodyConstraints.FreezeRotationZ;
+    }
+
+    void Update()
+    {
+        moveInput = Input.GetAxisRaw("Vertical");
+        turnInput = Input.GetAxisRaw("Horizontal");
+    }
+
+    void FixedUpdate()
+    {
+        // Dieu khien tien va lui
+        Vector3 force = transform.forward * moveInput * acceleration;
+        rb.AddForce(force, ForceMode.Acceleration);
+
+        // Gioi han toc do
+        Vector3 velocity = rb.linearVelocity;
+
+        Vector3 localVelocity = transform.InverseTransformDirection(velocity);
+
+        localVelocity.z = Mathf.Clamp(localVelocity.z, -maxSpeed * 0.4f, maxSpeed);
+
+        rb.linearVelocity = transform.TransformDirection(localVelocity);
+
+        // Re xe
+        if (Mathf.Abs(localVelocity.z) > 0.5f)
+        {
+            float direction = Mathf.Sign(localVelocity.z);
+
+            Quaternion rotation = Quaternion.Euler(
+                0,
+                turnInput * turnSpeed * direction * Time.fixedDeltaTime,
+                0
+            );
+
+            rb.MoveRotation(rb.rotation * rotation);
+        }
+
+        // Phanh xe
+        if (Input.GetKey(KeyCode.Space))
+        {
+            rb.linearVelocity = Vector3.Lerp(
+                rb.linearVelocity,
+                Vector3.zero,
+                brakeForce * Time.fixedDeltaTime
+            );
+        }
+    }
+
+    public void SlowDown(float amount)
+    {
+        Vector3 velocity = rb.linearVelocity;
+        rb.linearVelocity = velocity * (1f - Mathf.Clamp01(amount));
+    }
+}
