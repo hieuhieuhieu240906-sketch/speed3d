@@ -1,0 +1,90 @@
+using UnityEngine;
+using TMPro;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance;
+
+    public int score = 0;
+    public float timeLimit = 120f;
+
+    public TMP_Text scoreText;
+    public TMP_Text timerText;
+    public TMP_Text resultText;
+
+    private float timer;
+    private bool gameRunning = true;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    void Start()
+    {
+        timer = timeLimit;
+
+        if (resultText != null)
+            resultText.gameObject.SetActive(false);
+
+        UpdateUI();
+    }
+
+    void Update()
+    {
+        if (!gameRunning) return;
+
+        timer -= Time.deltaTime;
+
+        if (timer <= 0)
+        {
+            timer = 0;
+            EndGame(false);
+        }
+
+        UpdateUI();
+    }
+
+    public void AddScore(int amount)
+    {
+        if (!gameRunning) return;
+
+        score += amount;
+        UpdateUI();
+    }
+
+    public void SubtractScore(int amount)
+    {
+        if (!gameRunning) return;
+
+        score = Mathf.Max(0, score - amount);
+        UpdateUI();
+    }
+
+    public void EndGame(bool win)
+    {
+        if (!gameRunning) return;
+
+        gameRunning = false;
+
+        if (resultText != null)
+        {
+            resultText.gameObject.SetActive(true);
+
+            resultText.text = win
+                ? "YOU WIN!\nScore: " + score
+                : "GAME OVER!\nScore: " + score;
+        }
+
+        Time.timeScale = 0f;
+    }
+
+    void UpdateUI()
+    {
+        if (scoreText != null)
+            scoreText.text = "Score: " + score;
+
+        if (timerText != null)
+            timerText.text = "Time: " + Mathf.CeilToInt(timer);
+    }
+}
